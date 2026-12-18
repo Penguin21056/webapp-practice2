@@ -7,7 +7,6 @@ if (!isset($_SESSION["user_id"])) {
 header("Content-Type: text/html; charset=utf-8");
 require "config.php";
 
-// ---------- ตัวช่วย ----------
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, "UTF-8"); }
 function cover_src($img) { return strpos($img, "/") !== false ? $img : "covers/" . $img; }
 function prep($conn, $sql) {
@@ -16,16 +15,13 @@ function prep($conn, $sql) {
     return $s;
 }
 
-// ---------- ดึงหนังสือ ----------
-// ถ้าชื่อคอลัมน์ในตาราง books ไม่ตรง ให้แก้ 2 บรรทัด SELECT ด้านล่าง
-// และ $b["..."] ในส่วนการ์ด (id, title, author, image)
 $q = trim($_GET["q"] ?? "");
 if ($q !== "") {
     $like = "%" . $q . "%";
-    $stmt = prep($conn, "SELECT id, title, author, image FROM books WHERE title LIKE ? OR author LIKE ? ORDER BY title");
-    $stmt->bind_param("ss", $like, $like);
+    $stmt = prep($conn, "SELECT book_id, title, author, image FROM books WHERE book_id LIKE ? OR title LIKE ? OR author LIKE ? ORDER BY book_id ASC");
+    $stmt->bind_param("sss", $like, $like, $like);
 } else {
-    $stmt = prep($conn, "SELECT id, title, author, image FROM books ORDER BY title");
+    $stmt = prep($conn, "SELECT book_id, title, author, image FROM books ORDER BY book_id ASC");
 }
 $stmt->execute();
 $result = $stmt->get_result();
@@ -62,7 +58,7 @@ $total = $result->num_rows;
 <tr>
 <td align="center">
 <form name="searchform" action="home.php" method="get">
-<input size="40" name="q" placeholder="ค้นหาชื่อหนังสือหรือผู้แต่ง" value="<?= e($q) ?>">
+<input size="40" name="q" placeholder="ค้นหารหัส ชื่อหนังสือ หรือผู้แต่ง" value="<?= e($q) ?>">
 <input value="ค้นหา" type="submit">
 </form>
 </td>
@@ -107,7 +103,7 @@ while ($b = $result->fetch_assoc()) {
 
 <!-- เริ่มการ์ด -->
 <td width="20%" align="center" valign="top" bgcolor="#ffffff">
-<a href="book.php?id=<?= (int)$b["id"] ?>">
+<a href="book.php?book_id=<?= urlencode((string)$b["book_id"]) ?>">
 <?php if (!empty($b["image"])): ?>
 <img src="<?= e(cover_src($b["image"])) ?>" width="150" height="220" border="0" alt="">
 <?php else: ?>
@@ -115,14 +111,13 @@ while ($b = $result->fetch_assoc()) {
 <?php endif; ?>
 </a>
 <br>
-<b><a href="book.php?id=<?= (int)$b["id"] ?>"><?= e($b["title"]) ?></a></b>
+<b><a href="book.php?book_id=<?= urlencode((string)$b["book_id"]) ?>"><?= e($b["title"]) ?></a></b>
 <br>
 <font color="#777777"><?= e($b["author"]) ?></font>
 </td>
 <!-- จบการ์ด -->
 
 <?php }
-// เติมช่องว่างให้แถวสุดท้ายครบ 5 ช่อง
 while ($i % 5 !== 0) { echo "<td width=\"20%\"></td>"; $i++; }
 ?>
 </tr>
@@ -130,6 +125,7 @@ while ($i % 5 !== 0) { echo "<td width=\"20%\"></td>"; $i++; }
 </table>
 
 <?php endif; ?>
+<?php $stmt->close(); ?>
 
 <br><br>
 </body>

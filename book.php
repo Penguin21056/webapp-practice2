@@ -15,22 +15,26 @@ function prep($conn, $sql) {
     return $s;
 }
 
-// ---------- ดึงหนังสือเล่มนี้ ----------
-// ถ้าชื่อคอลัมน์ไม่ตรง ให้แก้ SELECT และ $book["..."] (id, title, author, image)
-$id = (int)($_GET["id"] ?? 0);
-$stmt = prep($conn, "SELECT id, title, author, image FROM books WHERE id = ?");
-$stmt->bind_param("i", $id);
+$book_id = trim((string)($_GET["book_id"] ?? $_GET["id"] ?? ""));
+if ($book_id === "") {
+    die("ไม่พบหนังสือเล่มนี้ <a href='home.php'>กลับหน้าแรก</a>");
+}
+
+$stmt = prep($conn, "SELECT book_id, title, author, image FROM books WHERE book_id = ?");
+$stmt->bind_param("s", $book_id);
 $stmt->execute();
 $book = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 if (!$book) {
     die("ไม่พบหนังสือเล่มนี้ <a href='home.php'>กลับหน้าแรก</a>");
 }
 
-// ---------- เช็คว่าถูกจองอยู่หรือไม่ ----------
-$stmt = prep($conn, "SELECT user_id FROM reservations WHERE book_id = ? AND status = 'reserved'");
-$stmt->bind_param("i", $id);
+$stmt = prep($conn, "SELECT user_id FROM reservations WHERE book_id = ? AND status = 'reserved' ORDER BY reservation_id DESC LIMIT 1");
+$stmt->bind_param("s", $book_id);
 $stmt->execute();
 $res = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
 $reserved = (bool)$res;
 $mine = $res && ((int)$res["user_id"] === (int)$_SESSION["user_id"]);
 
@@ -92,7 +96,7 @@ $msg = $_GET["msg"] ?? "";
 
 <?php if (!$reserved): ?>
 <form name="reserveform" action="reserve.php" method="post">
-<input name="book_id" value="<?= (int)$book["id"] ?>" type="hidden">
+<input name="book_id" value="<?= e($book["book_id"]) ?>" type="hidden">
 <input value="จองหนังสือเล่มนี้" type="submit">
 </form>
 <?php elseif ($mine): ?>
