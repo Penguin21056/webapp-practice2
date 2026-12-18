@@ -20,7 +20,7 @@ if ($book_id === "") {
     die("ไม่พบหนังสือเล่มนี้ <a href='home.php'>กลับหน้าแรก</a>");
 }
 
-$stmt = prep($conn, "SELECT book_id, title, author, image FROM books WHERE book_id = ?");
+$stmt = prep($conn, "SELECT book_id, title, author, image, stock FROM books WHERE book_id = ?");
 $stmt->bind_param("s", $book_id);
 $stmt->execute();
 $book = $stmt->get_result()->fetch_assoc();
@@ -29,14 +29,22 @@ if (!$book) {
     die("ไม่พบหนังสือเล่มนี้ <a href='home.php'>กลับหน้าแรก</a>");
 }
 
-$stmt = prep($conn, "SELECT user_id FROM reservations WHERE book_id = ? AND status = 'reserved' ORDER BY reservation_id DESC LIMIT 1");
+// นับว่ามีกี่เล่มที่ถูกจองอยู่ แล้วคำนวณจำนวนที่เหลือ
+$stmt = prep($conn, "SELECT COUNT(*) AS n FROM reservations WHERE book_id = ? AND status = 'reserved'");
 $stmt->bind_param("s", $book_id);
 $stmt->execute();
-$res = $stmt->get_result()->fetch_assoc();
+$count = (int)$stmt->get_result()->fetch_assoc()["n"];
 $stmt->close();
 
-$reserved = (bool)$res;
-$mine = $res && ((int)$res["user_id"] === (int)$_SESSION["user_id"]);
+$total_copies = (int)$book["stock"];
+$remaining = max(0, $total_copies - $count);
+
+// เช็คว่าผู้ใช้คนนี้จองเล่มนี้ไว้แล้วหรือยัง
+$stmt = prep($conn, "SELECT 1 FROM reservations WHERE book_id = ? AND user_id = ? AND status = 'reserved' LIMIT 1");
+$stmt->bind_param("si", $book_id, $_SESSION["user_id"]);
+$stmt->execute();
+$mine = (bool)$stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 $msg = $_GET["msg"] ?? "";
 ?>
@@ -91,18 +99,22 @@ $msg = $_GET["msg"] ?? "";
 <?php if ($msg === "ok"): ?>
 <p><b><font color="#2d7a3d">จองสำเร็จแล้ว</font></b></p>
 <?php elseif ($msg === "taken"): ?>
-<p><b><font color="#cc0000">ขออภัย เพิ่งมีคนจองเล่มนี้ไปก่อน</font></b></p>
+<p><b><font color="#cc0000">ขออภัย เล่มนี้ถูกจองครบแล้ว</font></b></p>
+<?php elseif ($msg === "dup"): ?>
+<p><b><font color="#cc0000">คุณจองเล่มนี้ไว้แล้ว</font></b></p>
 <?php endif; ?>
 
-<?php if (!$reserved): ?>
+<p>เหลือให้จอง: <b><?= $remaining ?></b> จาก <?= $total_copies ?> เล่ม</p>
+
+<?php if ($mine): ?>
+<p><b>คุณจองหนังสือเล่มนี้ไว้แล้ว</b></p>
+<?php elseif ($remaining > 0): ?>
 <form name="reserveform" action="reserve.php" method="post">
 <input name="book_id" value="<?= e($book["book_id"]) ?>" type="hidden">
 <input value="จองหนังสือเล่มนี้" type="submit">
 </form>
-<?php elseif ($mine): ?>
-<p><b>คุณจองหนังสือเล่มนี้ไว้แล้ว</b></p>
 <?php else: ?>
-<p><b><font color="#cc0000">หนังสือเล่มนี้ถูกจองแล้ว</font></b></p>
+<p><b><font color="#cc0000">หนังสือเล่มนี้ถูกจองครบแล้ว</font></b></p>
 <?php endif; ?>
 
 <p><a href="home.php">&laquo; กลับหน้าแรก</a></p>

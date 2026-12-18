@@ -35,17 +35,38 @@ if ($stmt->num_rows === 0) {
 }
 $stmt->close();
 
-$stmt = prep($conn, "INSERT INTO reservations (user_id, book_id, status) SELECT ?, ?, 'reserved' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM reservations WHERE book_id = ? AND status = 'reserved')");
-$stmt->bind_param("iss", $user_id, $book_id, $book_id);
+// ใช้ transaction + ล็อกแถวของหนังสือเล่มนี้ กันสองคนจองเล่มสุดท้ายพร้อมกัน
+$conn->begin_transaction();
+
+// ดูจำนวนทั้งหมด (stock) ของเล่มนี้ FOR UPDATE = ล็อกไว้ คนอื่นต้องรอจนเราเสร็จ
+$stmt = prep($conn, "SELECT stock FROM books WHERE book_id = ? FOR UPDATE");
+$stmt->bind_param("s", $book_id);
 $stmt->execute();
-$affected = $stmt->affected_rows;
+$stock = (int)$stmt->get_result()->fetch_assoc()["stock"];
 $stmt->close();
 
-$encodedId = urlencode($book_id);
-if ($affected === 0) {
-    header("Location: book.php?book_id=" . $encodedId . "&msg=taken");
-    exit;
+// นับที่ถูกจองอยู่ทั้งหมด และนับของคนนี้เอง
+$stmt = prep($conn, "SELECT COUNT(*) AS n, SUM(user_id = ?) AS mine FROM reservations WHERE book_id = ? AND status = 'reserved'");
+$stmt->bind_param("is", $user_id, $book_id);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+$count = (int)$row["n"];
+$mine  = (int)$row["mine"];
+
+if ($mine > 0) {
+    $result = "dup";      // คนนี้จองเล่มนี้ไว้แล้ว
+} elseif ($count >= $stock) {
+    $result = "taken";    // ไม่เหลือแล้ว
+} else {
+    $stmt = prep($conn, "INSERT INTO reservations (user_id, book_id, status) VALUES (?, ?, 'reserved')");
+    $stmt->bind_param("is", $user_id, $book_id);
+    $stmt->execute();
+    $stmt->close();
+    $result = "ok";
 }
 
-header("Location: book.php?book_id=" . $encodedId . "&msg=ok");
+if ($result === "ok") { $conn->commit(); } else { $conn->rollback(); }
+
+header("Location: book.php?book_id=" . urlencode($book_id) . "&msg=" . $result);
 exit;
