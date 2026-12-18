@@ -9,6 +9,7 @@ require "config.php";
 
 // ---------- ตัวช่วย ----------
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, "UTF-8"); }
+function cover_src($img) { return strpos($img, "/") !== false ? $img : "covers/" . $img; }
 function prep($conn, $sql) {
     $s = $conn->prepare($sql);
     if (!$s) { die("SQL ผิดพลาด: " . $conn->error); }
@@ -108,7 +109,7 @@ while ($b = $result->fetch_assoc()) {
 <td width="20%" align="center" valign="top" bgcolor="#ffffff">
 <a href="book.php?id=<?= (int)$b["id"] ?>">
 <?php if (!empty($b["image"])): ?>
-<img src="images/<?= e($b["image"]) ?>" width="150" height="220" border="0" alt="">
+<img src="<?= e(cover_src($b["image"])) ?>" width="150" height="220" border="0" alt="">
 <?php else: ?>
 <table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ไม่มีรูปปก</td></tr></tbody></table>
 <?php endif; ?>

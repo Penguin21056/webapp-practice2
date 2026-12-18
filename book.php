@@ -8,6 +8,7 @@ header("Content-Type: text/html; charset=utf-8");
 require "config.php";
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, "UTF-8"); }
+function cover_src($img) { return strpos($img, "/") !== false ? $img : "covers/" . $img; }
 function prep($conn, $sql) {
     $s = $conn->prepare($sql);
     if (!$s) { die("SQL ผิดพลาด: " . $conn->error); }
@@ -73,7 +74,7 @@ $msg = $_GET["msg"] ?? "";
 <tr>
 <td width="250" valign="top" align="center">
 <?php if (!empty($book["image"])): ?>
-<img src="images/<?= e($book["image"]) ?>" width="220" border="0" alt="">
+<img src="<?= e(cover_src($book["image"])) ?>" width="220" border="0" alt="">
 <?php else: ?>
 <table width="220" height="320" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ไม่มีรูปปก</td></tr></tbody></table>
 <?php endif; ?>
