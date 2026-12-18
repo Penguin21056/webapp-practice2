@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<title>Home - ห้องสมุด</title>
+</head>
+<body bgcolor="#f5f5f5" text="#000000">
+
+<!-- แถบบน -->
+<table width="100%" bgcolor="#ffffff" cellpadding="15" cellspacing="0" border="0">
+<tbody>
+<tr>
+<td width="50%"><b><font size="5">ห้องสมุดโรงเรียน</font></b></td>
+<td width="50%" align="right">สวัสดี ชื่อผู้ใช้ | <a href="logout.php">ออกจากระบบ</a></td>
+</tr>
+</tbody>
+</table>
+
+<!-- แถบเมนูสีเขียว -->
+<table width="100%" bgcolor="#4a7c59" cellpadding="15" cellspacing="0" border="0">
+<tbody>
+<tr>
+<td align="center">
+<a href="home.php"><font color="#ffffff">Home</font></a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="home.php"><font color="#ffffff">Books</font></a>
+</td>
+</tr>
+<tr>
+<td align="center">
+<form name="searchform" action="home.php" method="get">
+<input size="40" name="q" placeholder="ค้นหาชื่อหนังสือหรือผู้แต่ง">
+<input value="ค้นหา" type="submit">
+</form>
+</td>
+</tr>
+</tbody>
+</table>
+
+<br>
+
+<table width="900" align="center" cellpadding="0" cellspacing="0" border="0">
+<tbody>
+<tr>
+<td><h2><font color="#2d5a3d">หนังสือทั้งหมด</font></h2></td>
+</tr>
+</tbody>
+</table>
+
+<!-- ตารางการ์ด: แถวละ 5 ใบ -->
+<table width="900" align="center" cellpadding="10" cellspacing="0" border="0">
+<tbody>
+<tr>
+
+<!-- เริ่มการ์ด -->
+<td width="20%" align="center" valign="top" bgcolor="#ffffff">
+<a href="book.php?id=1">
+<table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ปกหนังสือ</td></tr></tbody></table>
+</a>
+<br>
+<b><a href="book.php?id=1">ชื่อหนังสือ ตัวอย่าง</a></b>
+<br>
+<font color="#777777">ชื่อผู้แต่ง</font>
+</td>
+<!-- จบการ์ด -->
+
+<td width="20%" align="center" valign="top" bgcolor="#ffffff">
+<a href="book.php?id=2">
+<table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ปกหนังสือ</td></tr></tbody></table>
+</a>
+<br>
+<b><a href="book.php?id=2">ชื่อหนังสือ ตัวอย่าง</a></b>
+<br>
+<font color="#777777">ชื่อผู้แต่ง</font>
+</td>
+
+<td width="20%" align="center" valign="top" bgcolor="#ffffff">
+<a href="book.php?id=3">
+<table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ปกหนังสือ</td></tr></tbody></table>
+</a>
+<br>
+<b><a href="book.php?id=3">ชื่อหนังสือ ตัวอย่าง</a></b>
+<br>
+<font color="#777777">ชื่อผู้แต่ง</font>
+</td>
+
+<td width="20%" align="center" valign="top" bgcolor="#ffffff">
+<a href="book.php?id=4">
+<table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ปกหนังสือ</td></tr></tbody></table>
+</a>
+<br>
+<b><a href="book.php?id=4">ชื่อหนังสือ ตัวอย่าง</a></b>
+<br>
+<font color="#777777">ชื่อผู้แต่ง</font>
+</td>
+
+<td width="20%" align="center" valign="top" bgcolor="#ffffff">
+<a href="book.php?id=5">
+<table width="150" height="220" bgcolor="#dddddd" border="0"><tbody><tr><td align="center">ปกหนังสือ</td></tr></tbody></table>
+</a>
+<br>
+<b><a href="book.php?id=5">ชื่อหนังสือ ตัวอย่าง</a></b>
+<br>
+<font color="#777777">ชื่อผู้แต่ง</font>
+</td>
+
+</tr>
+</tbody>
+</table>
+
+</body>
+</html>
